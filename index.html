@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProcureIQ — Procurement Decision Workspace</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#workspace">Skip to main content</a>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">PQ</div>
+    <div class="brand-text">
+      <div class="brand-title">ProcureIQ <span class="brand-sub">Procurement Decision Workspace</span></div>
+      <div class="brand-meta" id="brandMeta"></div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="badge badge-fictional" title="Every supplier, person, registration number, price and document is synthetic">Fictional demonstration data</span>
+    <button class="btn btn-ghost" id="btnMethod" type="button">Method &amp; limitations</button>
+  </div>
+</header>
+
+<div class="scenariobar" role="region" aria-label="Evidence scenario">
+  <span class="scenariobar-label" id="scenarioLabel">Evidence scenario</span>
+  <div class="tabs" id="scenarioTabs" role="tablist" aria-labelledby="scenarioLabel"></div>
+  <div class="scenario-note" id="scenarioNote"></div>
+  <div class="prov-chip" id="provChip"></div>
+</div>
+
+<div class="shell">
+
+  <nav class="sidebar" aria-label="Workspace navigation">
+    <ul class="nav-list" id="navList">
+      <li><button class="nav-item" type="button" data-view="overview" aria-current="page">
+        <svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.5 10 4l7 6.5M5 9.5V16h4v-4h2v4h4V9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="nav-label">Overview</span></button></li>
+      <li><button class="nav-item" type="button" data-view="comparison">
+        <svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4v12M10 4v12M16 4v12M2.5 7h3M8.5 11h3M14.5 8h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span class="nav-label">Supplier Comparison</span></button></li>
+      <li><button class="nav-item" type="button" data-view="risks">
+        <svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5 17 16H3L10 3.5ZM10 8v4M10 13.8v.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="nav-label">Risks &amp; Findings</span><span class="nav-count" id="navCountRisks"></span></button></li>
+      <li><button class="nav-item" type="button" data-view="evidence">
+        <svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3h5l4 4v10H6V3ZM11 3v4h4M8 10h5M8 13h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="nav-label">Source Evidence</span></button></li>
+      <li><button class="nav-item" type="button" data-view="changes">
+        <svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7h9l-2-2M16 13H7l2 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="nav-label">Scenario Changes</span></button></li>
+      <li><button class="nav-item" type="button" data-view="approval">
+        <svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3 4 5.5v4.2c0 3.3 2.4 6.1 6 7.3 3.6-1.2 6-4 6-7.3V5.5L10 3ZM7.5 10.2l1.9 1.9 3.3-3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="nav-label">Approval</span><span class="nav-count" id="navCountBlocking"></span></button></li>
+    </ul>
+    <div class="sidebar-foot">
+      <div class="sidebar-foot-title">This workspace</div>
+      <p id="sidebarProv"></p>
+      <p class="sidebar-foot-note">No purchase order, supplier contact or external commitment occurs here.</p>
+    </div>
+  </nav>
+
+  <main class="workspace" id="workspace" tabindex="-1">
+
+    <!-- ============ 1. OVERVIEW ============ -->
+    <section class="view" id="view-overview" data-view-panel="overview" aria-labelledby="h-overview">
+      <div class="view-head">
+        <h1 id="h-overview">Overview</h1>
+        <p class="view-sub" id="overviewSub"></p>
+      </div>
+
+      <div class="ov-top">
+        <section class="card decision" id="execSummary" aria-label="Recommendation"></section>
+        <section class="card ov-kpis" id="kpiRow" aria-label="Procurement key figures"></section>
+      </div>
+
+      <div class="grid-2 ov-charts">
+        <div class="card card-tight">
+          <div class="card-head">
+            <div>
+              <h2>Advertised versus comparable cost</h2>
+              <p class="card-sub">The advertised headline total is what each supplier invites you to compare. The net comparable cost is what the buyer actually bears.</p>
+            </div>
+            <div class="seg" id="costMetricToggle" role="group" aria-label="Cost metric"></div>
+          </div>
+          <div id="costChart"></div>
+          <div class="chart-foot" id="costFoot"></div>
+        </div>
+
+        <div class="card card-tight">
+          <div class="card-head">
+            <div>
+              <h2>Weighted evaluation score</h2>
+              <p class="card-sub">Contribution of each criterion to the 5.000 maximum. Weights are disclosed in Method &amp; limitations.</p>
+            </div>
+          </div>
+          <div id="scoreChart"></div>
+          <div class="legend" id="scoreLegend"></div>
+        </div>
+      </div>
+
+      <section class="card card-tight" id="explainCard">
+        <div class="card-head">
+          <div><h2>Why this recommendation</h2>
+            <p class="card-sub">Why this supplier, why not the cheapest, and what must still be true.</p></div>
+          <button class="btn btn-outline btn-sm" type="button" data-goto="risks">Open Risks &amp; Findings</button>
+        </div>
+        <div id="explain"></div>
+      </section>
+
+      <section class="card card-tight" id="provenance">
+        <div class="card-head"><div><h2>Provenance of this view</h2>
+          <p class="card-sub">What was produced by the AI agent, what is deterministic, and what this scenario represents.</p></div></div>
+        <div id="provenanceBody"></div>
+      </section>
+    </section>
+
+    <!-- ============ 2. SUPPLIER COMPARISON ============ -->
+    <section class="view" id="view-comparison" data-view-panel="comparison" aria-labelledby="h-comparison" hidden>
+      <div class="view-head">
+        <h1 id="h-comparison">Supplier Comparison</h1>
+        <p class="view-sub">Normalised commercial terms side by side. Meaningful differences are highlighted; inspect any supplier's source evidence without leaving this view.</p>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <div><h2>Supplier comparison matrix</h2>
+            <p class="card-sub">Rows where the suppliers differ materially are marked. Use the scope filter to narrow the matrix.</p></div>
+          <div class="seg" id="matrixScope" role="group" aria-label="Matrix scope"></div>
+        </div>
+        <div class="table-wrap" id="matrix"></div>
+        <div class="matrix-foot" id="matrixFoot"></div>
+      </section>
+
+      <div class="grid-2">
+        <div class="card card-tight">
+          <div class="card-head">
+            <div><h2>Advertised versus comparable cost</h2>
+              <p class="card-sub">Same figures as the Overview, with the per-unit toggle.</p></div>
+            <div class="seg" id="costMetricToggle2" role="group" aria-label="Cost metric"></div>
+          </div>
+          <div id="costChart2"></div>
+          <div class="chart-foot" id="costFoot2"></div>
+        </div>
+        <div class="card card-tight">
+          <div class="card-head">
+            <div><h2>Weighted evaluation score</h2>
+              <p class="card-sub">Criterion contributions to the 5.000 maximum.</p></div>
+          </div>
+          <div id="scoreChart2"></div>
+          <div class="legend" id="scoreLegend2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. RISKS & FINDINGS ============ -->
+    <section class="view" id="view-risks" data-view-panel="risks" aria-labelledby="h-risks" hidden>
+      <div class="view-head">
+        <h1 id="h-risks">Risks &amp; Findings</h1>
+        <p class="view-sub">Blocking conditions first, then material risks, hidden costs, conflicting terms, missing information and the questions a human must put to each supplier.</p>
+      </div>
+
+      <section class="card card-tight" id="blockingCard">
+        <div class="card-head"><div><h2>Blocking conditions and material risks</h2>
+          <p class="card-sub">These must be resolved before any commitment. The recommendation is conditional on them.</p></div>
+          <button class="btn btn-outline btn-sm" type="button" data-goto="approval">Go to Approval</button></div>
+        <div id="blocking"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><div><h2>Supplier risk indicators</h2>
+          <p class="card-sub">Counts of findings recorded in this investigation, plus delivery and documentation status. These are indicators drawn from the source documents, not probabilities of failure and not an assessment of supplier reputation.</p></div></div>
+        <div class="risk-grid" id="risks"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div><h2>Investigation findings</h2>
+            <p class="card-sub">Hidden costs, conflicting terms and missing information found in the source documents.</p></div>
+          <div class="seg" id="findingTabs" role="group" aria-label="Finding category"></div>
+        </div>
+        <div id="findings"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><div><h2>Questions requiring supplier clarification</h2>
+          <p class="card-sub">The agent does not contact suppliers. These are for a human to issue.</p></div></div>
+        <div id="questions"></div>
+      </section>
+    </section>
+
+    <!-- ============ 4. SOURCE EVIDENCE ============ -->
+    <section class="view" id="view-evidence" data-view-panel="evidence" aria-labelledby="h-evidence" hidden>
+      <div class="view-head">
+        <h1 id="h-evidence">Source Evidence</h1>
+        <p class="view-sub">Every figure in this workspace traces to a reference in one of these documents. Filter by supplier, then read the verbatim snippet.</p>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <div><h2>Source documents</h2>
+            <p class="card-sub">The links open the actual PDF, Excel workbook and email text.</p></div>
+          <div class="seg" id="evidenceSupplier" role="group" aria-label="Supplier filter"></div>
+        </div>
+        <div id="evidenceDocs"></div>
+        <div class="table-wrap" id="evidenceTable"></div>
+      </section>
+
+      <section class="card card-tight" id="verify">
+        <div class="card-head"><div><h2>Verification</h2>
+          <p class="card-sub">Traceability is tested, not asserted. These checks re-open the generated source documents and search for every extracted value, and recalculate the workbook formulas with an independent engine.</p></div></div>
+        <div id="verifyBody"></div>
+      </section>
+    </section>
+
+    <!-- ============ 5. SCENARIO CHANGES ============ -->
+    <section class="view" id="view-changes" data-view-panel="changes" aria-labelledby="h-changes" hidden>
+      <div class="view-head">
+        <h1 id="h-changes">Scenario Changes</h1>
+        <p class="view-sub" id="changesSub"></p>
+      </div>
+      <section class="card" id="changeCard"></section>
+    </section>
+
+    <!-- ============ 6. APPROVAL ============ -->
+    <section class="view" id="view-approval" data-view-panel="approval" aria-labelledby="h-approval" hidden>
+      <div class="view-head">
+        <h1 id="h-approval">Approval</h1>
+        <p class="view-sub">The decision is reserved for a human with the appropriate authority. Recording a decision here stores it in this browser only.</p>
+      </div>
+      <section class="card approval" id="approval"></section>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <p><strong>Fictional data.</strong> Every supplier, person, registration number, price and document in this project is synthetic and was created for demonstration purposes. No real supplier or confidential company data is used.</p>
+        <p>This workspace makes no purchasing commitment. It issues no Purchase Order, contacts no supplier and deploys nothing.</p>
+        <p class="footer-meta" id="footerMeta"></p>
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<!-- contextual evidence drawer -->
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer-backdrop" data-drawer-close></div>
+  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-eyebrow">Source evidence</div>
+        <h2 id="drawerTitle">Supplier evidence</h2>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="drawerClose" type="button" aria-label="Close evidence panel">Close</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">Method &amp; limitations</h2>
+      <button class="btn btn-ghost" id="modalClose" type="button" aria-label="Close">Close</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="config.js"></script>
+<script src="cloud.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
